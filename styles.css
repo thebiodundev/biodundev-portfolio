@@ -1,0 +1,852 @@
+/* ==========================================================================
+   BIDOUNDEV — Digital Identity Stylesheet
+   Phase 1: Minimalist Linux Terminal Boot Sequence (#000000 + #00FF66 + #FFFFFF)
+   Phase 2: Pure Black & White Minimalist Luxury Identity (Preserved)
+   ========================================================================== */
+
+:root {
+  --bg-black: #000000;
+  --pure-white: #ffffff;
+
+  /* Authentic Linux Terminal Palette */
+  --term-green: #00ff66;
+  --term-green-dim: rgba(0, 255, 102, 0.22);
+  --term-white: rgba(255, 255, 255, 0.92);
+  --term-muted: #76808a;
+  --term-border: rgba(255, 255, 255, 0.12);
+  --term-border-soft: rgba(255, 255, 255, 0.07);
+
+  /* Typography */
+  --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  /* Easing */
+  --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-sharp: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Reset & Base */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  font-size: 16px;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+  height: 100%;
+}
+
+body {
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  font-family: var(--font-display);
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: hidden;
+  position: relative;
+}
+
+::selection {
+  background: var(--pure-white);
+  color: var(--bg-black);
+}
+
+body.is-booting {
+  overflow: hidden;
+  height: 100dvh;
+}
+
+/* ==========================================================================
+   PHASE 1: MINIMALIST LINUX TERMINAL BOOT SCREEN
+   ========================================================================== */
+
+.boot-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: var(--bg-black);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(1.25rem, env(safe-area-inset-top))
+    clamp(0.85rem, 3vw, 2rem)
+    max(1.25rem, env(safe-area-inset-bottom));
+  font-family: var(--font-mono);
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.58s var(--ease-luxury), visibility 0.58s var(--ease-luxury);
+}
+
+.boot-screen.is-fading {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.boot-screen.is-hidden {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* Very Subtle Scanline Texture */
+.boot-scanlines {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(255, 255, 255, 0) 0px,
+    rgba(255, 255, 255, 0) 2px,
+    rgba(0, 0, 0, 0.28) 3px,
+    rgba(0, 0, 0, 0.28) 4px
+  );
+  opacity: 0.32;
+}
+
+/* Centered Authentic Terminal Window */
+.terminal-window {
+  position: relative;
+  z-index: 3;
+  width: min(760px, 100%);
+  height: min(650px, 86dvh);
+  background-color: #000000;
+  border: 1px solid var(--term-border);
+  border-radius: 6px;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+  transition: opacity 0.35s ease;
+}
+
+/* Minimal Linux Terminal Header Bar */
+.terminal-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 18px;
+  border-bottom: 1px solid var(--term-border-soft);
+  background: rgba(255, 255, 255, 0.02);
+  font-size: 0.74rem;
+  letter-spacing: 0.02em;
+  color: var(--term-muted);
+  user-select: none;
+}
+
+.terminal-title {
+  color: rgba(255, 255, 255, 0.62);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.terminal-tty {
+  color: var(--term-muted);
+  flex-shrink: 0;
+}
+
+/* Scrollable Terminal Buffer */
+.terminal-body {
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: clamp(16px, 2.6vw, 24px) clamp(16px, 2.8vw, 24px);
+  font-size: clamp(0.78rem, 1.35vw, 0.89rem);
+  line-height: 1.62;
+  color: var(--term-white);
+  scrollbar-width: none;
+  transition: opacity 0.26s ease;
+}
+
+.terminal-body::-webkit-scrollbar {
+  display: none;
+}
+
+.terminal-window.is-clearing .terminal-body {
+  opacity: 0;
+}
+
+.terminal-output {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+/* Individual Terminal Lines */
+.term-row {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+  animation: termLineFade 0.16s ease-out;
+}
+
+.term-row.is-cmd {
+  margin-top: 10px;
+}
+
+.term-row.is-cmd:first-child {
+  margin-top: 0;
+}
+
+.term-row.is-spacer {
+  height: 8px;
+  animation: none;
+}
+
+.term-row.is-indented {
+  padding-left: 1.4em;
+}
+
+@keyframes termLineFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 3px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.term-timestamp {
+  color: var(--term-muted);
+  font-size: 0.86em;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.term-prompt {
+  color: var(--term-green);
+  font-weight: 700;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+.term-cmd-text,
+.term-cmd-typing {
+  color: var(--pure-white);
+  font-weight: 500;
+}
+
+.term-text {
+  color: var(--term-white);
+}
+
+.term-text.is-muted {
+  color: var(--term-muted);
+}
+
+.term-text.is-green {
+  color: var(--term-green);
+  font-weight: 500;
+}
+
+.term-text.is-bold {
+  color: var(--pure-white);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.term-ok {
+  color: var(--term-green);
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.term-dot {
+  color: var(--term-green);
+  flex-shrink: 0;
+}
+
+/* Active Command Input Line */
+.terminal-input-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 1.65em;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+
+.terminal-input-line.is-hidden {
+  visibility: hidden;
+}
+
+.term-cursor {
+  display: inline-block;
+  width: 0.56em;
+  height: 1.12em;
+  background-color: var(--term-green);
+  vertical-align: -0.16em;
+  animation: terminalCursorBlink 0.9s steps(2, start) infinite;
+}
+
+.term-cursor.is-typing {
+  animation: none;
+  opacity: 1;
+}
+
+@keyframes terminalCursorBlink {
+  0%, 49% {
+    opacity: 1;
+  }
+  50%, 100% {
+    opacity: 0;
+  }
+}
+
+/* Clean Terminal Progress Footer */
+.terminal-progress {
+  border-top: 1px solid var(--term-border-soft);
+  padding: 14px clamp(16px, 2.8vw, 24px) 16px;
+  background: rgba(255, 255, 255, 0.015);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 0.26s ease;
+}
+
+.terminal-window.is-clearing .terminal-progress {
+  opacity: 0;
+}
+
+.progress-caption {
+  font-size: clamp(0.68rem, 1.15vw, 0.76rem);
+  letter-spacing: 0.08em;
+  color: var(--term-muted);
+  text-transform: uppercase;
+}
+
+.progress-caption.is-complete {
+  color: var(--term-green);
+}
+
+.progress-readout {
+  display: flex;
+  align-items: baseline;
+  font-size: clamp(0.76rem, 1.3vw, 0.88rem);
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress-bracket {
+  color: var(--term-muted);
+}
+
+.progress-blocks-filled {
+  color: var(--term-green);
+  text-shadow: 0 0 8px rgba(0, 255, 102, 0.28);
+}
+
+.progress-blocks-empty {
+  color: rgba(255, 255, 255, 0.16);
+}
+
+.progress-pct {
+  margin-left: 12px;
+  color: var(--pure-white);
+  font-weight: 700;
+  min-width: 4ch;
+}
+
+.progress-bar-track {
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  border-radius: 1px;
+}
+
+.progress-bar-fill {
+  height: 100%;
+  width: 0%;
+  background-color: var(--term-green);
+  box-shadow: 0 0 8px rgba(0, 255, 102, 0.45);
+  will-change: width;
+}
+
+/* ==========================================================================
+   PHASE 2: PURE BLACK & WHITE MINIMALIST IDENTITY HOMEPAGE (PRESERVED)
+   ========================================================================== */
+
+.identity-home {
+  position: relative;
+  min-height: 100svh;
+  min-height: 100dvh;
+  width: 100%;
+  background-color: var(--bg-black);
+  color: var(--pure-white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(2rem, env(safe-area-inset-top))
+    clamp(1.25rem, 5vw, 4rem)
+    max(2.5rem, env(safe-area-inset-bottom));
+  overflow: hidden;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.65s var(--ease-luxury);
+}
+
+.identity-home.is-revealed {
+  opacity: 1;
+  visibility: visible;
+}
+
+/* Subtle Desktop-Only Mouse-Following Monochrome Light */
+.cursor-light {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 540px;
+  height: 540px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    circle,
+    rgba(255, 255, 255, 0.065) 0%,
+    rgba(255, 255, 255, 0.022) 34%,
+    transparent 68%
+  );
+  transform: translate3d(-999px, -999px, 0);
+  transition: opacity 0.6s ease;
+  will-change: transform;
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cursor-light {
+    display: block;
+  }
+  .cursor-light.is-visible {
+    opacity: 1;
+  }
+}
+
+/* Centered Identity Block */
+.identity-center {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  max-width: 1280px;
+}
+
+/* Main Attraction: BIDOUNDEV. */
+.identity-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.3rem, 10.4vw, 8.75rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: var(--pure-white);
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  white-space: nowrap;
+  cursor: default;
+  user-select: text;
+  position: relative;
+}
+
+.char-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.06em 0.005em;
+  margin: -0.06em 0;
+  vertical-align: bottom;
+}
+
+.char {
+  display: inline-block;
+  position: relative;
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  filter: none;
+  will-change: transform, opacity, filter;
+  transition: text-shadow 0.25s ease, transform 0.25s var(--ease-luxury);
+}
+
+/* Pre-reveal hidden state before entrance plays */
+.identity-home.is-pre-reveal .char {
+  transform: translate3d(0, 115%, 0);
+  opacity: 0;
+  filter: blur(6px);
+}
+
+/* Fallback CSS transition when GSAP is absent */
+.identity-home.is-native-reveal .char {
+  transition:
+    transform 0.9s var(--ease-luxury),
+    opacity 0.75s var(--ease-luxury),
+    filter 0.8s var(--ease-luxury),
+    text-shadow 0.25s ease;
+  transform: translate3d(0, 0%, 0);
+  opacity: 1;
+  filter: blur(0px);
+}
+
+/* Subtle Monochrome Hover Distortion on Name */
+@media (hover: hover) and (pointer: fine) {
+  .identity-name.is-hover-distort .char {
+    animation: monoMicroDistort 0.32s steps(2, end) 1;
+  }
+
+  .char:hover {
+    text-shadow:
+      -1.5px 0 rgba(255, 255, 255, 0.42),
+      1.5px 0 rgba(255, 255, 255, 0.26);
+  }
+}
+
+@keyframes monoMicroDistort {
+  0% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    text-shadow: none;
+  }
+  30% {
+    transform: translate3d(-1.5px, 0, 0) skewX(-2.5deg);
+    text-shadow: -2.5px 0 rgba(255, 255, 255, 0.45), 2.5px 0 rgba(255, 255, 255, 0.22);
+  }
+  65% {
+    transform: translate3d(1.5px, 0, 0) skewX(1.5deg);
+    text-shadow: 2px 0 rgba(255, 255, 255, 0.35), -2px 0 rgba(255, 255, 255, 0.2);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) skewX(0deg);
+    text-shadow: none;
+  }
+}
+
+/* Location: LAGOS, NIGERIA */
+.identity-location {
+  margin-top: clamp(1.35rem, 3.2vh, 2.5rem);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  font-size: clamp(0.72rem, 1.35vw, 0.9rem);
+  letter-spacing: 0.38em;
+  padding-left: 0.38em;
+  color: rgba(255, 255, 255, 0.56);
+  text-transform: uppercase;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+}
+
+.identity-home.is-pre-reveal .identity-location {
+  opacity: 0;
+  transform: translate3d(0, 14px, 0);
+}
+
+.identity-home.is-native-reveal .identity-location {
+  transition: transform 0.85s var(--ease-luxury) 0.48s, opacity 0.85s var(--ease-luxury) 0.48s;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+/* Contact Section: CONTACT ME + mailto link */
+.identity-contact {
+  margin-top: clamp(3.25rem, 8.5vh, 6rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(0.65rem, 1.4vh, 0.95rem);
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+  will-change: transform, opacity;
+}
+
+.identity-home.is-pre-reveal .identity-contact {
+  opacity: 0;
+  transform: translate3d(0, 16px, 0);
+}
+
+.identity-home.is-native-reveal .identity-contact {
+  transition: transform 0.9s var(--ease-luxury) 0.66s, opacity 0.9s var(--ease-luxury) 0.66s;
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.contact-label {
+  font-family: var(--font-mono);
+  font-size: clamp(0.64rem, 1.1vw, 0.75rem);
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: rgba(255, 255, 255, 0.4);
+  text-transform: uppercase;
+}
+
+.contact-email {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 10px 14px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1rem, 2.3vw, 1.45rem);
+  letter-spacing: 0.02em;
+  color: var(--pure-white);
+  text-decoration: none;
+  outline: none;
+  transition:
+    color 0.32s var(--ease-luxury),
+    text-shadow 0.38s var(--ease-luxury),
+    letter-spacing 0.38s var(--ease-luxury);
+}
+
+/* Hairline Clean Animated Underline */
+.contact-email::after {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 9px;
+  height: 1px;
+  background-color: var(--pure-white);
+  transform: scaleX(0);
+  transform-origin: right center;
+  transition: transform 0.46s var(--ease-luxury), box-shadow 0.46s var(--ease-luxury);
+}
+
+.contact-email::before {
+  content: '';
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 9px;
+  height: 1px;
+  background-color: rgba(255, 255, 255, 0.22);
+  transition: opacity 0.3s ease;
+}
+
+.contact-email:hover,
+.contact-email:focus-visible {
+  color: var(--pure-white);
+  letter-spacing: 0.035em;
+  text-shadow: 0 0 22px rgba(255, 255, 255, 0.42);
+}
+
+.contact-email:hover::after,
+.contact-email:focus-visible::after {
+  transform: scaleX(1);
+  transform-origin: left center;
+  box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+}
+
+.contact-email:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.5);
+  outline-offset: 6px;
+}
+
+.contact-email:active {
+  opacity: 0.78;
+}
+
+/* Tiny Blinking System Indicator (Silent Boot Replay Trigger) */
+.system-indicator {
+  position: fixed;
+  bottom: max(1.1rem, env(safe-area-inset-bottom));
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  width: 44px;
+  height: 44px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.9s;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.identity-home.is-revealed .system-indicator {
+  opacity: 1;
+}
+
+.indicator-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background-color: var(--pure-white);
+  box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+  animation: indicatorBreath 2.6s ease-in-out infinite;
+  transition: transform 0.3s var(--ease-luxury), box-shadow 0.3s ease;
+}
+
+.indicator-ring {
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  opacity: 0;
+  transform: scale(0.5);
+  transition: opacity 0.35s var(--ease-luxury), transform 0.35s var(--ease-luxury);
+}
+
+.system-indicator:hover .indicator-ring,
+.system-indicator:focus-visible .indicator-ring {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.system-indicator:hover .indicator-dot,
+.system-indicator:focus-visible .indicator-dot {
+  transform: scale(1.25);
+  box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+}
+
+.system-indicator:focus-visible {
+  outline: none;
+}
+
+@keyframes indicatorBreath {
+  0%, 100% {
+    opacity: 0.24;
+  }
+  50% {
+    opacity: 0.95;
+  }
+}
+
+/* ==========================================================================
+   RESPONSIVE ADAPTATIONS (Mobile, Tablet, Laptop, Desktop, Ultrawide)
+   ========================================================================== */
+
+@media (max-width: 600px) {
+  .boot-screen {
+    padding:
+      max(12px, env(safe-area-inset-top))
+      12px
+      max(12px, env(safe-area-inset-bottom));
+  }
+
+  .terminal-window {
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    border-radius: 4px;
+  }
+
+  .terminal-bar {
+    padding: 9px 12px;
+    font-size: 0.68rem;
+  }
+
+  .terminal-body {
+    padding: 14px 12px;
+    font-size: 0.78rem;
+    line-height: 1.56;
+  }
+
+  .term-timestamp {
+    display: none;
+  }
+
+  .term-row {
+    gap: 8px;
+  }
+
+  .terminal-progress {
+    padding: 12px 12px 14px;
+    gap: 7px;
+  }
+
+  .progress-caption {
+    font-size: 0.65rem;
+  }
+
+  .progress-readout {
+    font-size: 0.78rem;
+  }
+
+  .progress-pct {
+    margin-left: 8px;
+  }
+
+  /* Homepage Mobile Polish (Preserved) */
+  .identity-name {
+    font-size: clamp(2.05rem, 11vw, 3.5rem);
+    letter-spacing: -0.04em;
+  }
+
+  .identity-location {
+    letter-spacing: 0.3em;
+    padding-left: 0.3em;
+  }
+}
+
+/* Ultrawide Displays */
+@media (min-width: 1920px) {
+  .terminal-window {
+    width: 820px;
+    height: 680px;
+  }
+
+  .identity-name {
+    font-size: clamp(7.5rem, 8.2vw, 10.5rem);
+  }
+}
+
+/* ==========================================================================
+   REDUCED MOTION ACCESSIBILITY
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  .term-cursor,
+  .indicator-dot {
+    animation: none !important;
+  }
+
+  .term-row {
+    animation: none !important;
+  }
+
+  .boot-scanlines {
+    display: none !important;
+  }
+
+  .char {
+    filter: none !important;
+    transform: none !important;
+  }
+
+  .identity-location,
+  .identity-contact {
+    transform: none !important;
+  }
+
+  .cursor-light {
+    display: none !important;
+  }
+}

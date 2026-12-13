@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>BIDOUNDEV | Digital Identity</title>
+  <meta name="description" content="BIDOUNDEV — Lagos, Nigeria. Get in touch.">
+  <meta name="theme-color" content="#000000">
+  <meta name="color-scheme" content="dark">
+  <link rel="canonical" href="https://thebiodundev.com">
+
+  <!-- Open Graph / Social Metadata -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://thebiodundev.com">
+  <meta property="og:title" content="BIDOUNDEV | Digital Identity">
+  <meta property="og:description" content="BIDOUNDEV — Lagos, Nigeria. Get in touch.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="BIDOUNDEV | Digital Identity">
+  <meta name="twitter:description" content="BIDOUNDEV — Lagos, Nigeria. Get in touch.">
+
+  <!-- Minimalist BD Monogram Favicon -->
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="shortcut icon" type="image/svg+xml" href="favicon.svg">
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css">
+
+  <!-- GSAP (gracefully enhanced if available; deterministic fallback built in) -->
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+  <script src="app.js" defer></script>
+</head>
+<body class="is-booting">
+
+  <!-- =====================================================================
+       PHASE 1: MINIMALIST LINUX TERMINAL BOOT SEQUENCE
+       ===================================================================== -->
+  <section id="boot-screen" class="boot-screen" aria-label="Terminal boot sequence" role="status" aria-live="polite">
+    <div class="boot-scanlines" aria-hidden="true"></div>
+
+    <div class="terminal-window" id="terminal-window">
+      <header class="terminal-bar">
+        <span class="terminal-title">bidoundev@thebiodundev.com: ~</span>
+        <span class="terminal-tty" aria-hidden="true">tty1</span>
+      </header>
+
+      <div class="terminal-body" id="terminal-body">
+        <div class="terminal-output" id="terminal-output"></div>
+        <div class="terminal-input-line" id="terminal-input-line">
+          <span class="term-prompt">$</span>
+          <span class="term-cmd-typing" id="terminal-typing"></span>
+          <span class="term-cursor" id="terminal-cursor" aria-hidden="true"></span>
+        </div>
+      </div>
+
+      <footer class="terminal-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="boot-progressbar">
+        <div class="progress-caption" id="progress-caption">INITIALIZING PERSONAL ENVIRONMENT...</div>
+        <div class="progress-readout">
+          <span class="progress-bracket" aria-hidden="true">[</span><span class="progress-blocks-filled" id="progress-filled"></span><span class="progress-blocks-empty" id="progress-empty">░░░░░░░░░░░░░░░░░░░░░░░░</span><span class="progress-bracket" aria-hidden="true">]</span>
+          <span class="progress-pct" id="progress-pct">0%</span>
+        </div>
+        <div class="progress-bar-track" aria-hidden="true">
+          <div class="progress-bar-fill" id="progress-bar-fill"></div>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- =====================================================================
+       PHASE 2: PURE BLACK & WHITE MINIMALIST IDENTITY HOMEPAGE
+       ===================================================================== -->
+  <main id="identity-home" class="identity-home is-pre-reveal" aria-hidden="true">
+    <!-- Subtle Desktop-Only Mouse Spotlight -->
+    <div id="cursor-light" class="cursor-light" aria-hidden="true"></div>
+
+    <div class="identity-center">
+      <h1 class="identity-name" id="identity-name" aria-label="BIDOUNDEV.">
+        <span class="char-mask" aria-hidden="true"><span class="char" data-char="B">B</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="I">I</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="D">D</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="O">O</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="U">U</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="N">N</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="D">D</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="E">E</span></span><span class="char-mask" aria-hidden="true"><span class="char" data-char="V">V</span></span><span class="char-mask" aria-hidden="true"><span class="char char-dot" data-char=".">.</span></span>
+      </h1>
+
+      <p class="identity-location" id="identity-location">LAGOS, NIGERIA</p>
+
+      <div class="identity-contact" id="identity-contact">
+        <span class="contact-label">CONTACT ME</span>
+        <a class="contact-email" id="contact-email" href="mailto:thebiodundev@gmail.com">thebiodundev@gmail.com</a>
+      </div>
+    </div>
+
+    <!-- Tiny Blinking System Indicator (Silent Boot Replay Trigger) -->
+    <button
+      type="button"
+      id="replay-trigger"
+      class="system-indicator"
+      aria-label="Replay system boot sequence"
+      title="Replay system boot (R)"
+    >
+      <span class="indicator-ring" aria-hidden="true"></span>
+      <span class="indicator-dot" aria-hidden="true"></span>
+    </button>
+  </main>
+
+</body>
+</html>

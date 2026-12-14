@@ -32,6 +32,19 @@
     identityName: document.getElementById('identity-name'),
     identityLocation: document.getElementById('identity-location'),
     identityContact: document.getElementById('identity-contact'),
+    identityActions: document.getElementById('identity-actions'),
+    launchTerminalBtn: document.getElementById('launch-terminal-btn'),
+    chatTerminal: document.getElementById('chat-terminal'),
+    chatBody: document.getElementById('chat-body'),
+    chatOutput: document.getElementById('chat-output'),
+    chatBootLine: document.getElementById('chat-boot-line'),
+    chatBootTyping: document.getElementById('chat-boot-typing'),
+    chatBootCursor: document.getElementById('chat-boot-cursor'),
+    chatForm: document.getElementById('chat-form'),
+    chatInput: document.getElementById('chat-input'),
+    chatInputMirror: document.getElementById('chat-input-mirror'),
+    chatCursor: document.getElementById('chat-cursor'),
+    closeTerminalBtn: document.getElementById('close-terminal-btn'),
     cursorLight: document.getElementById('cursor-light'),
     replayTrigger: document.getElementById('replay-trigger')
   };
@@ -462,8 +475,8 @@
   function resetHomepageAnimationTargets() {
     dom.identityHome.classList.add('is-pre-reveal');
     if (window.gsap) {
-      window.gsap.killTweensOf([nameChars, dom.identityLocation, dom.identityContact]);
-      window.gsap.set([nameChars, dom.identityLocation, dom.identityContact], {
+      window.gsap.killTweensOf([nameChars, dom.identityLocation, dom.identityContact, dom.identityActions]);
+      window.gsap.set([nameChars, dom.identityLocation, dom.identityContact, dom.identityActions], {
         clearProps: 'all'
       });
     } else {
@@ -482,7 +495,7 @@
       dom.identityHome.classList.remove('is-pre-reveal');
       dom.identityHome.classList.add('is-native-reveal');
       if (window.gsap) {
-        window.gsap.set([nameChars, dom.identityLocation, dom.identityContact], {
+        window.gsap.set([nameChars, dom.identityLocation, dom.identityContact, dom.identityActions], {
           clearProps: 'all'
         });
       }
@@ -529,6 +542,18 @@
             clearProps: 'transform,opacity'
           },
           '-=0.58'
+        )
+        .fromTo(
+          dom.identityActions,
+          { y: 14, opacity: 0 },
+          {
+            y: 0,
+            opacity: 1,
+            duration: 0.85,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity'
+          },
+          '-=0.62'
         );
     } else {
       nameChars.forEach((ch, index) => {
@@ -646,13 +671,710 @@
     });
   }
 
+  /* ========================================================================
+     PHASE 3: INTERACTIVE LINUX TERMINAL CHATBOT
+     ======================================================================== */
+  const CHAT_BOOT_LINES = [
+    { text: 'Initializing terminal...', green: false },
+    { text: 'Loading BIDOUNDEV environment...', green: false },
+    { text: 'Establishing session...', green: false },
+    { text: 'Terminal ready.', green: true }
+  ];
+
+  let chatOpen = false;
+  let chatBusy = false;
+  let chatRunId = 0;
+  const chatHistory = [];
+  let chatHistoryIdx = -1;
+
+  function scrollChatToBottom() {
+    if (dom.chatBody) {
+      dom.chatBody.scrollTop = dom.chatBody.scrollHeight;
+    }
+  }
+
+  function syncChatCursor() {
+    if (!dom.chatInput || !dom.chatInputMirror || !dom.chatCursor) return;
+    const val = dom.chatInput.value;
+    dom.chatInputMirror.textContent = val;
+
+    const atEnd =
+      dom.chatInput.selectionStart === null ||
+      (dom.chatInput.selectionStart === val.length && dom.chatInput.selectionEnd === val.length);
+    const fitsWithoutScroll = dom.chatInput.scrollLeft === 0 && dom.chatInput.scrollWidth <= dom.chatInput.clientWidth + 2;
+
+    if (atEnd && fitsWithoutScroll) {
+      dom.chatCursor.classList.remove('is-hidden');
+      dom.chatInput.classList.add('has-block-cursor');
+    } else {
+      dom.chatCursor.classList.add('is-hidden');
+      dom.chatInput.classList.remove('has-block-cursor');
+    }
+  }
+
+  function chatWait(ms, runId) {
+    return new Promise((resolve, reject) => {
+      window.setTimeout(() => {
+        if (runId !== chatRunId) {
+          reject(new Error('chat-cancelled'));
+        } else {
+          resolve();
+        }
+      }, ms);
+    });
+  }
+
+  function appendChatBootLine(text, isGreen) {
+    const row = document.createElement('div');
+    row.className = 'term-row';
+
+    const span = document.createElement('span');
+    span.className = `term-text${isGreen ? ' is-green' : ' is-muted'}`;
+    span.textContent = text;
+
+    row.appendChild(span);
+    dom.chatOutput.appendChild(row);
+    scrollChatToBottom();
+  }
+
+  function appendChatUserLine(inputText) {
+    const row = document.createElement('div');
+    row.className = 'term-row is-cmd';
+
+    const prompt = document.createElement('span');
+    prompt.className = 'chat-prompt';
+    prompt.textContent = 'biodundev@portfolio:~$';
+
+    const text = document.createElement('span');
+    text.className = 'term-cmd-text';
+    text.textContent = inputText;
+
+    row.appendChild(prompt);
+    row.appendChild(text);
+    dom.chatOutput.appendChild(row);
+    scrollChatToBottom();
+  }
+
+  function appendChatSystemLine({ text = '', segments = null, muted = false, noLabel = false }) {
+    const row = document.createElement('div');
+    row.className = 'term-row';
+
+    if (!muted && !noLabel) {
+      const label = document.createElement('span');
+      label.className = 'chat-system-label';
+      label.textContent = 'SYSTEM:';
+      row.appendChild(label);
+    }
+
+    const body = document.createElement('span');
+    body.className = `term-text${muted ? ' is-muted' : ''}`;
+
+    if (Array.isArray(segments)) {
+      segments.forEach((seg) => {
+        if (typeof seg === 'string') {
+          body.appendChild(document.createTextNode(seg));
+        } else if (seg && seg.href) {
+          const a = document.createElement('a');
+          a.className = 'chat-link';
+          a.href = seg.href;
+          a.textContent = seg.label || seg.href;
+          if (seg.href.startsWith('http')) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
+          body.appendChild(a);
+        }
+      });
+    } else {
+      body.textContent = text;
+    }
+
+    row.appendChild(body);
+    dom.chatOutput.appendChild(row);
+    scrollChatToBottom();
+  }
+
+  async function streamChatSystemReply(text, runId) {
+    if (prefersReducedMotion()) {
+      appendChatSystemLine({ text });
+      return;
+    }
+
+    const row = document.createElement('div');
+    row.className = 'term-row';
+
+    const label = document.createElement('span');
+    label.className = 'chat-system-label';
+    label.textContent = 'SYSTEM:';
+
+    const body = document.createElement('span');
+    body.className = 'term-text';
+    body.textContent = '';
+
+    row.appendChild(label);
+    row.appendChild(body);
+    dom.chatOutput.appendChild(row);
+
+    await chatWait(60, runId);
+
+    for (let i = 1; i <= text.length; i++) {
+      if (runId !== chatRunId) throw new Error('chat-cancelled');
+      body.textContent = text.slice(0, i);
+      scrollChatToBottom();
+      await chatWait(12, runId);
+    }
+  }
+
+  async function runChatOpeningSequence(runId) {
+    dom.chatOutput.innerHTML = '';
+    dom.chatForm.classList.add('is-hidden');
+    dom.chatBootLine.classList.remove('is-hidden');
+    dom.chatBootTyping.textContent = '';
+
+    const reduced = prefersReducedMotion();
+
+    try {
+      await chatWait(reduced ? 40 : 120, runId);
+
+      for (let i = 0; i < CHAT_BOOT_LINES.length; i++) {
+        const line = CHAT_BOOT_LINES[i];
+
+        if (reduced) {
+          appendChatBootLine(line.text, line.green);
+          await chatWait(35, runId);
+        } else {
+          dom.chatBootCursor.classList.add('is-typing');
+          for (let c = 1; c <= line.text.length; c++) {
+            if (runId !== chatRunId) throw new Error('chat-cancelled');
+            dom.chatBootTyping.textContent = line.text.slice(0, c);
+            scrollChatToBottom();
+            await chatWait(14, runId);
+          }
+          dom.chatBootCursor.classList.remove('is-typing');
+          await chatWait(95, runId);
+          dom.chatBootTyping.textContent = '';
+          appendChatBootLine(line.text, line.green);
+          await chatWait(i === CHAT_BOOT_LINES.length - 1 ? 120 : 85, runId);
+        }
+      }
+
+      dom.chatBootLine.classList.add('is-hidden');
+      appendChatSystemLine({
+        text: 'Type "hello" to start a conversation or "help" for available commands.',
+        muted: true
+      });
+
+      dom.chatForm.classList.remove('is-hidden');
+      dom.chatInput.value = '';
+      syncChatCursor();
+      dom.chatInput.focus();
+      scrollChatToBottom();
+    } catch (err) {
+      if (err && err.message === 'chat-cancelled') return;
+    }
+  }
+
+  /* ------------------------------------------------------------------------
+     Extensible Local Command & Natural-Language Registry
+     Add new commands here by appending an object with { id, exact, patterns, respond }
+     ------------------------------------------------------------------------ */
+  const PROFILE_LINKS = {
+    email: { label: 'thebiodundev@gmail.com', href: 'mailto:thebiodundev@gmail.com' },
+    whatsapp: { label: '+2348135143664', href: 'https://wa.me/2348135143664' },
+    github: { label: 'https://github.com/thebiodundev', href: 'https://github.com/thebiodundev' }
+  };
+
+  const HELP_COMMAND_GROUPS = [
+    'help        hello       about       whoami',
+    'location    skills      stack       frontend',
+    'backend     projects    contact     email',
+    'whatsapp    github      website     hire me',
+    'date        time        ls          clear       exit'
+  ];
+
+  const CHAT_COMMANDS = [
+    {
+      id: 'clear',
+      exact: ['clear', 'cls'],
+      patterns: [/^clear(\s+(screen|history|terminal))?$/],
+      respond: () => ({ kind: 'clear' })
+    },
+    {
+      id: 'exit',
+      exact: ['exit', 'quit', 'close'],
+      patterns: [/^(exit|quit|close)(\s+terminal)?$/],
+      respond: () => ({ kind: 'close' })
+    },
+    {
+      id: 'help',
+      exact: ['help', '?', 'commands'],
+      patterns: [/\b(available\s+commands|show\s+commands|list\s+commands|what\s+can\s+i\s+type)\b/],
+      respond: () => ({
+        kind: 'lines',
+        lines: [
+          { text: 'Available commands:' },
+          ...HELP_COMMAND_GROUPS.map((row) => ({ text: `  ${row}`, noLabel: true })),
+          {
+            text: 'You can also ask natural questions like "What is your name?", "Where are you based?", or "How can I hire you?"',
+            muted: true
+          }
+        ]
+      })
+    },
+    {
+      id: 'whatsapp',
+      exact: ['whatsapp', 'wa', 'whatsapp number', 'contact whatsapp'],
+      patterns: [/\bwhatsapp\b/, /\bwa\.me\b/, /\b(phone|chat)\s+(number|on\s+wa)\b/],
+      respond: () => ({
+        kind: 'lines',
+        lines: [
+          {
+            segments: [
+              'You can reach BIDOUNDEV on WhatsApp: ',
+              PROFILE_LINKS.whatsapp
+            ]
+          }
+        ]
+      })
+    },
+    {
+      id: 'hire',
+      exact: ['hire me', 'hire'],
+      patterns: [
+        /\bhire\b/,
+        /\bwork\s+with\s+you\b/,
+        /\bwork\s+together\b/,
+        /\bavailable\s+for\s+(work|hire|projects)\b/,
+        /\bfreelance\b/,
+        /\bcollaborate\b/,
+        /\bbook\s+you\b/
+      ],
+      respond: () => ({
+        kind: 'lines',
+        lines: [
+          {
+            segments: [
+              'Interested in working together? Reach me through ',
+              { label: 'email', href: PROFILE_LINKS.email.href },
+              ' or ',
+              { label: 'WhatsApp', href: PROFILE_LINKS.whatsapp.href },
+              '.'
+            ]
+          },
+          {
+            segments: [
+              'Email: ',
+              PROFILE_LINKS.email,
+              '  |  WhatsApp: ',
+              PROFILE_LINKS.whatsapp
+            ],
+            muted: true
+          }
+        ]
+      })
+    },
+    {
+      id: 'email',
+      exact: ['email', 'mail', 'e-mail', 'email address'],
+      patterns: [/\b(email|e-mail|mail)\b/],
+      respond: () => ({
+        kind: 'lines',
+        lines: [
+          {
+            segments: [
+              'You can email me at ',
+              PROFILE_LINKS.email,
+              '.'
+            ]
+          }
+        ]
+      })
+    },
+    {
+      id: 'contact',
+      exact: ['contact', 'contact me', 'contact info'],
+      patterns: [/\b(contact|reach\s+(you|me|out)|get\s+in\s+touch)\b/],
+      respond: () => ({
+        kind: 'lines',
+        lines: [
+          {
+            segments: [
+              'You can reach me at ',
+              PROFILE_LINKS.email,
+              '.'
+            ]
+          }
+        ]
+      })
+    },
+    {
+      id: 'github',
+      exact: ['github', 'git', 'repo', 'repos'],
+      patterns: [/\bgithub\b/, /\b(repositories|repos|source\s+code|your\s+code)\b/],
+      respond: () => ({
+        kind: 'lines',
+        lines: [
+          { text: 'Check out my GitHub profile.' },
+          {
+            segments: ['Link: ', PROFILE_LINKS.github],
+            noLabel: true
+          }
+        ]
+      })
+    },
+    {
+      id: 'website',
+      exact: ['website', 'site', 'portfolio', 'domain'],
+      patterns: [/\b(website|this\s+site|your\s+portfolio|web\s+address|domain)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'You\'re already exploring my personal portfolio.'
+      })
+    },
+    {
+      id: 'projects',
+      exact: ['projects', 'my projects', 'work'],
+      patterns: [/\bprojects?\b/, /\bwhat\s+have\s+you\s+built\b/, /\bshow\s+me\s+your\s+work\b/],
+      respond: () => ({
+        kind: 'lines',
+        lines: [
+          {
+            segments: [
+              'I work on websites, web applications and other digital projects. Visit my ',
+              { label: 'GitHub', href: PROFILE_LINKS.github.href },
+              ' to explore my work.'
+            ]
+          }
+        ]
+      })
+    },
+    {
+      id: 'frontend',
+      exact: ['frontend', 'front-end', 'front end'],
+      patterns: [/\b(frontend|front-end|front\s+end|client[\s-]side|ui\s+dev)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'I build responsive and modern interfaces using HTML, CSS, JavaScript and React.'
+      })
+    },
+    {
+      id: 'backend',
+      exact: ['backend', 'back-end', 'back end'],
+      patterns: [/\b(backend|back-end|back\s+end|server[\s-]side|php|laravel)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'I work with PHP and Laravel to build backend systems and web applications.'
+      })
+    },
+    {
+      id: 'stack',
+      exact: ['stack', 'tech stack'],
+      patterns: [/\b(tech\s+stack|your\s+stack|stack)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'My technology stack includes PHP, Laravel, JavaScript, React, HTML and CSS.'
+      })
+    },
+    {
+      id: 'skills',
+      exact: ['skills', 'technologies', 'tech', 'languages'],
+      patterns: [
+        /\b(what\s+technologies|technologies|programming\s+languages|languages\s+do\s+you\s+know|skills|frameworks|tools)\b/
+      ],
+      respond: () => ({
+        kind: 'stream',
+        text: 'I work with technologies such as PHP, JavaScript, React, Laravel, HTML and CSS.'
+      })
+    },
+    {
+      id: 'services',
+      exact: ['services', 'what do you do'],
+      patterns: [/\b(what\s+do\s+you\s+do|what\s+can\s+you\s+do|what\s+do\s+you\s+build|services)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'I build websites, web applications and digital experiences.'
+      })
+    },
+    {
+      id: 'about',
+      exact: ['about', 'bio'],
+      patterns: [/\b(about\s+(you|yourself|bidoundev|thebiodundev)|tell\s+me\s+about|introduce\s+yourself|bio)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'I\'m BIDOUNDEV, a developer based in Lagos, Nigeria, passionate about building digital experiences.'
+      })
+    },
+    {
+      id: 'whoami',
+      exact: ['whoami', 'who are you', 'name'],
+      patterns: [/\b(who\s+are\s+you|who\s+is\s+(bidoundev|thebiodundev)|what\s+is\s+your\s+name|what'?s\s+your\s+name|your\s+name)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'I\'m BIDOUNDEV, a developer from Lagos, Nigeria.'
+      })
+    },
+    {
+      id: 'location',
+      exact: ['location', 'location --current', 'where'],
+      patterns: [/\b(location|where\s+are\s+you|where\s+do\s+you\s+live|where\s+are\s+you\s+based|where\s+is\s+bidoundev|lagos|nigeria)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'Lagos, Nigeria.'
+      })
+    },
+    {
+      id: 'time',
+      exact: ['time', 'local time', 'current time'],
+      patterns: [/\b(what\s+time|current\s+time|local\s+time|time\s+now)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: `Local time: ${new Date().toLocaleTimeString()}`
+      })
+    },
+    {
+      id: 'date',
+      exact: ['date', 'today', 'current date'],
+      patterns: [/\b(what\s+(is\s+the\s+)?date|today'?s\s+date|current\s+date|what\s+day\s+is\s+it)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: new Date().toLocaleDateString(undefined, {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        })
+      })
+    },
+    {
+      id: 'ls',
+      exact: ['ls', 'dir'],
+      patterns: [/^ls(\s+-\w+)?$/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'about.txt   skills.txt   stack.txt   projects/   contact.txt'
+      })
+    },
+    {
+      id: 'hello',
+      exact: ['hello', 'hi', 'hey', 'yo', 'hola', 'sup', 'greetings'],
+      patterns: [/^(hello|hi|hey|yo|hola|sup|good\s+(morning|afternoon|evening)|what'?s\s+up|whats\s+up)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'Hello! How are you?'
+      })
+    },
+    {
+      id: 'how_are_you',
+      exact: ['how are you', 'hru'],
+      patterns: [/\b(how\s+are\s+you|how\s+r\s+u|how'?s\s+it\s+going)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'I\'m doing great — all systems running smoothly in Lagos. How can I help you today?'
+      })
+    },
+    {
+      id: 'mood_good',
+      exact: ['fine', 'good', 'great', 'alright', 'ok', 'okay'],
+      patterns: [/^(i'?m\s+fine|im\s+fine|i\s+am\s+fine|i'?m\s+good|im\s+good|i\s+am\s+good|doing\s+well|not\s+bad|awesome|amazing)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'Glad to hear that! Type "help" to see available commands, or ask me about BIDOUNDEV.'
+      })
+    },
+    {
+      id: 'thanks',
+      exact: ['thanks', 'thank you', 'thx'],
+      patterns: [/^(thanks|thank\s+you|thx|appreciate\s+it)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'You\'re welcome! Type "contact" or "whatsapp" if you\'d like to reach out.'
+      })
+    },
+    {
+      id: 'bye',
+      exact: ['bye', 'goodbye', 'see ya'],
+      patterns: [/^(bye|goodbye|see\s+ya|later)\b/],
+      respond: () => ({
+        kind: 'stream',
+        text: 'Goodbye! Type "exit" or click CLOSE whenever you want to return to the homepage.'
+      })
+    }
+  ];
+
+  function normalizeCommandInput(raw) {
+    return raw
+      .trim()
+      .toLowerCase()
+      .replace(/[?!.,]+$/g, '')
+      .replace(/\s+/g, ' ');
+  }
+
+  function resolveChatbotResponse(rawInput) {
+    const cleaned = rawInput.trim();
+    const normalized = normalizeCommandInput(cleaned);
+
+    // Pass 1: Exact command match
+    for (let i = 0; i < CHAT_COMMANDS.length; i++) {
+      const cmd = CHAT_COMMANDS[i];
+      if (cmd.exact && cmd.exact.includes(normalized)) {
+        return cmd.respond(cleaned);
+      }
+    }
+
+    // Pass 2: Natural-language intent match
+    for (let i = 0; i < CHAT_COMMANDS.length; i++) {
+      const cmd = CHAT_COMMANDS[i];
+      if (cmd.patterns && cmd.patterns.some((re) => re.test(normalized))) {
+        return cmd.respond(cleaned);
+      }
+    }
+
+    // Pass 3: Friendly fallback for unrecognized input
+    return {
+      kind: 'stream',
+      text: `I didn't recognize "${cleaned}". Type "help" for available commands, or ask about BIDOUNDEV, skills, projects, email, or WhatsApp.`
+    };
+  }
+
+  function openChatTerminal() {
+    if (bootActive || chatOpen || !dom.chatTerminal) return;
+    chatOpen = true;
+    chatRunId++;
+    const runId = chatRunId;
+
+    dom.chatTerminal.classList.add('is-open');
+    dom.chatTerminal.setAttribute('aria-hidden', 'false');
+    dom.body.classList.add('is-booting');
+
+    runChatOpeningSequence(runId);
+  }
+
+  function closeChatTerminal() {
+    if (!chatOpen || !dom.chatTerminal) return;
+    chatRunId++;
+    chatOpen = false;
+    chatBusy = false;
+
+    dom.chatTerminal.classList.remove('is-open');
+    dom.chatTerminal.setAttribute('aria-hidden', 'true');
+    dom.body.classList.remove('is-booting');
+
+    if (dom.launchTerminalBtn) {
+      dom.launchTerminalBtn.focus();
+    }
+  }
+
+  function initInteractiveChatbot() {
+    if (!dom.launchTerminalBtn || !dom.chatTerminal) {
+      return;
+    }
+
+    dom.launchTerminalBtn.addEventListener('click', () => {
+      openChatTerminal();
+    });
+
+    if (dom.closeTerminalBtn) {
+      dom.closeTerminalBtn.addEventListener('click', () => {
+        closeChatTerminal();
+      });
+    }
+
+    // Clicking backdrop closes terminal
+    dom.chatTerminal.addEventListener('click', (e) => {
+      if (e.target === dom.chatTerminal) {
+        closeChatTerminal();
+      }
+    });
+
+    // Clicking terminal body focuses keyboard input
+    dom.chatBody.addEventListener('click', (e) => {
+      if (e.target.tagName !== 'A' && !dom.chatForm.classList.contains('is-hidden')) {
+        dom.chatInput.focus();
+        syncChatCursor();
+      }
+    });
+
+    // Sync blinking green cursor with user input
+    dom.chatInput.addEventListener('input', syncChatCursor);
+    dom.chatInput.addEventListener('keyup', syncChatCursor);
+    dom.chatInput.addEventListener('click', syncChatCursor);
+    dom.chatInput.addEventListener('focus', syncChatCursor);
+
+    // Command history navigation with ArrowUp / ArrowDown
+    dom.chatInput.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') {
+        if (chatHistory.length === 0) return;
+        e.preventDefault();
+        chatHistoryIdx = Math.max(0, chatHistoryIdx - 1);
+        dom.chatInput.value = chatHistory[chatHistoryIdx];
+        syncChatCursor();
+      } else if (e.key === 'ArrowDown') {
+        if (chatHistory.length === 0) return;
+        e.preventDefault();
+        chatHistoryIdx = Math.min(chatHistory.length, chatHistoryIdx + 1);
+        dom.chatInput.value = chatHistoryIdx < chatHistory.length ? chatHistory[chatHistoryIdx] : '';
+        syncChatCursor();
+      }
+    });
+
+    dom.chatForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (chatBusy) return;
+
+      const value = dom.chatInput.value.trim();
+      if (!value) return;
+
+      chatHistory.push(value);
+      chatHistoryIdx = chatHistory.length;
+      dom.chatInput.value = '';
+      syncChatCursor();
+
+      appendChatUserLine(value);
+
+      const response = resolveChatbotResponse(value);
+
+      if (response.kind === 'clear') {
+        dom.chatOutput.innerHTML = '';
+        dom.chatInput.focus();
+        return;
+      }
+
+      if (response.kind === 'close') {
+        closeChatTerminal();
+        return;
+      }
+
+      const runId = chatRunId;
+      chatBusy = true;
+
+      try {
+        if (response.kind === 'stream') {
+          await streamChatSystemReply(response.text, runId);
+        } else if (response.kind === 'lines') {
+          for (let i = 0; i < response.lines.length; i++) {
+            appendChatSystemLine(response.lines[i]);
+          }
+        }
+      } catch (err) {
+        if (err && err.message === 'chat-cancelled') return;
+      } finally {
+        chatBusy = false;
+        if (chatOpen) {
+          dom.chatInput.focus();
+          syncChatCursor();
+          scrollChatToBottom();
+        }
+      }
+    });
+  }
+
   /* ------------------------------------------------------------------------
      Replay Boot Trigger, Resize Re-render & Keyboard Shortcuts
      ------------------------------------------------------------------------ */
   function initControls() {
     if (dom.replayTrigger) {
       dom.replayTrigger.addEventListener('click', () => {
-        if (!bootActive) {
+        if (!bootActive && !chatOpen) {
           startBootSequence();
         }
       });
@@ -664,6 +1386,9 @@
         if (bootActive) {
           renderProgress(currentPct);
         }
+        if (chatOpen) {
+          syncChatCursor();
+        }
       },
       { passive: true }
     );
@@ -671,15 +1396,24 @@
     window.addEventListener('keydown', (e) => {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
-      if ((e.key === 'r' || e.key === 'R') && !bootActive) {
-        startBootSequence();
+      if (e.key === 'Escape') {
+        if (chatOpen) {
+          closeChatTerminal();
+          return;
+        }
+        if (bootActive && !bootCompleted) {
+          bootRunId++;
+          clearAllTimers();
+          finishAndRevealHomepage();
+        }
         return;
       }
 
-      if (e.key === 'Escape' && bootActive && !bootCompleted) {
-        bootRunId++;
-        clearAllTimers();
-        finishAndRevealHomepage();
+      const activeTag = document.activeElement && document.activeElement.tagName;
+      if (chatOpen || activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+
+      if ((e.key === 'r' || e.key === 'R') && !bootActive) {
+        startBootSequence();
       }
     });
   }
@@ -689,6 +1423,7 @@
      ======================================================================== */
   initCursorLight();
   initNameHoverDistortion();
+  initInteractiveChatbot();
   initControls();
   startBootSequence();
 })();

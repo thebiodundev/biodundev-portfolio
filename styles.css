@@ -1,20 +1,66 @@
 /* ==========================================================================
    BIDOUNDEV — Digital Identity Stylesheet
-   Phase 1: Minimalist Linux Terminal Boot Sequence (#000000 + #00FF66 + #FFFFFF)
-   Phase 2: Pure Black & White Minimalist Luxury Identity (Preserved)
+   Theme System: CSS Variables (Dark Mode & Light Mode — Extensible)
+   Phase 0: First-Visit Theme Selection Screen
+   Phase 1: Minimalist Linux Terminal Boot Sequence
+   Phase 2: Minimalist Luxury Identity Homepage
+   Phase 3: Interactive Linux Terminal Chatbot
    ========================================================================== */
 
-:root {
-  --bg-black: #000000;
-  --pure-white: #ffffff;
+:root,
+[data-theme="dark"] {
+  /* Core Surfaces & Typography (Dark Mode — Exact Existing Appearance) */
+  --bg-page: #000000;
+  --bg-surface: #000000;
+  --bg-surface-subtle: rgba(255, 255, 255, 0.02);
+  --bg-overlay: rgba(0, 0, 0, 0.94);
 
-  /* Authentic Linux Terminal Palette */
+  --text-primary: #ffffff;
+  --text-body: rgba(255, 255, 255, 0.92);
+  --text-secondary: rgba(255, 255, 255, 0.56);
+  --text-tertiary: rgba(255, 255, 255, 0.4);
+
+  --selection-bg: #ffffff;
+  --selection-text: #000000;
+
+  /* Borders & Interactive Surfaces */
+  --border-subtle: rgba(255, 255, 255, 0.24);
+  --border-hover: rgba(255, 255, 255, 0.72);
+  --btn-bg: #000000;
+  --btn-hover-bg: rgba(255, 255, 255, 0.07);
+  --btn-active-bg: rgba(255, 255, 255, 0.12);
+  --btn-hover-shadow: 0 0 22px rgba(255, 255, 255, 0.12);
+  --btn-icon: rgba(255, 255, 255, 0.78);
+
+  /* Homepage Micro-Interaction Tokens */
+  --cursor-light-inner: rgba(255, 255, 255, 0.065);
+  --cursor-light-mid: rgba(255, 255, 255, 0.022);
+  --name-glitch-1: rgba(255, 255, 255, 0.42);
+  --name-glitch-2: rgba(255, 255, 255, 0.26);
+  --email-underline-idle: rgba(255, 255, 255, 0.22);
+  --email-glow: rgba(255, 255, 255, 0.42);
+  --email-line-glow: rgba(255, 255, 255, 0.55);
+  --email-focus: rgba(255, 255, 255, 0.5);
+  --indicator-glow: rgba(255, 255, 255, 0.5);
+  --indicator-glow-hover: rgba(255, 255, 255, 0.85);
+  --indicator-ring: rgba(255, 255, 255, 0.35);
+
+  /* Authentic Linux Terminal Palette (Dark) */
   --term-green: #00ff66;
-  --term-green-dim: rgba(0, 255, 102, 0.22);
-  --term-white: rgba(255, 255, 255, 0.92);
+  --term-green-glow: rgba(0, 255, 102, 0.32);
+  --term-green-border: rgba(0, 255, 102, 0.48);
+  --term-green-bg: rgba(0, 255, 102, 0.06);
+  --term-green-scroll: rgba(0, 255, 102, 0.24);
   --term-muted: #76808a;
+  --term-title: rgba(255, 255, 255, 0.62);
   --term-border: rgba(255, 255, 255, 0.12);
   --term-border-soft: rgba(255, 255, 255, 0.07);
+  --term-footer-bg: rgba(255, 255, 255, 0.015);
+  --term-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+  --term-empty-block: rgba(255, 255, 255, 0.16);
+  --term-track: rgba(255, 255, 255, 0.08);
+  --scanline-color: rgba(0, 0, 0, 0.28);
+  --scanline-opacity: 0.32;
 
   /* Typography */
   --font-display: 'Space Grotesk', -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Helvetica Neue', sans-serif;
@@ -23,6 +69,84 @@
   /* Easing */
   --ease-luxury: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-sharp: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+[data-theme="light"] {
+  /* Editorial Light Mode Palette */
+  --bg-page: #fafafa;
+  --bg-surface: #ffffff;
+  --bg-surface-subtle: #f3f4f6;
+  --bg-overlay: rgba(250, 250, 250, 0.92);
+
+  --text-primary: #0a0a0a;
+  --text-body: #181a1d;
+  --text-secondary: rgba(10, 10, 10, 0.56);
+  --text-tertiary: rgba(10, 10, 10, 0.44);
+
+  --selection-bg: #0a0a0a;
+  --selection-text: #ffffff;
+
+  /* Borders & Interactive Surfaces */
+  --border-subtle: rgba(10, 10, 10, 0.18);
+  --border-hover: rgba(10, 10, 10, 0.78);
+  --btn-bg: #ffffff;
+  --btn-hover-bg: rgba(10, 10, 10, 0.045);
+  --btn-active-bg: rgba(10, 10, 10, 0.09);
+  --btn-hover-shadow: 0 6px 24px rgba(0, 0, 0, 0.08);
+  --btn-icon: rgba(10, 10, 10, 0.72);
+
+  /* Homepage Micro-Interaction Tokens */
+  --cursor-light-inner: rgba(10, 10, 10, 0.045);
+  --cursor-light-mid: rgba(10, 10, 10, 0.015);
+  --name-glitch-1: rgba(10, 10, 10, 0.26);
+  --name-glitch-2: rgba(10, 10, 10, 0.14);
+  --email-underline-idle: rgba(10, 10, 10, 0.22);
+  --email-glow: rgba(10, 10, 10, 0.14);
+  --email-line-glow: rgba(10, 10, 10, 0.25);
+  --email-focus: rgba(10, 10, 10, 0.5);
+  --indicator-glow: rgba(10, 10, 10, 0.22);
+  --indicator-glow-hover: rgba(10, 10, 10, 0.55);
+  --indicator-ring: rgba(10, 10, 10, 0.35);
+
+  /* Crisp Readable Linux Terminal Palette (Light) */
+  --term-green: #008f3b;
+  --term-green-glow: rgba(0, 143, 59, 0.18);
+  --term-green-border: rgba(0, 143, 59, 0.45);
+  --term-green-bg: rgba(0, 143, 59, 0.07);
+  --term-green-scroll: rgba(0, 143, 59, 0.28);
+  --term-muted: #5e6770;
+  --term-title: rgba(10, 10, 10, 0.68);
+  --term-border: rgba(10, 10, 10, 0.14);
+  --term-border-soft: rgba(10, 10, 10, 0.08);
+  --term-footer-bg: #f6f7f8;
+  --term-shadow: 0 24px 70px rgba(0, 0, 0, 0.1);
+  --term-empty-block: rgba(10, 10, 10, 0.16);
+  --term-track: rgba(10, 10, 10, 0.09);
+  --scanline-color: rgba(0, 0, 0, 0.04);
+  --scanline-opacity: 0.4;
+}
+
+/* Smooth Theme Switching Transitions (Active Only During User Toggle) */
+html.is-theme-switching,
+html.is-theme-switching body,
+html.is-theme-switching .identity-home,
+html.is-theme-switching .boot-screen,
+html.is-theme-switching .terminal-window,
+html.is-theme-switching .terminal-bar,
+html.is-theme-switching .terminal-progress,
+html.is-theme-switching .chat-terminal,
+html.is-theme-switching .chat-footer,
+html.is-theme-switching .identity-action-btn,
+html.is-theme-switching .theme-toggle-btn,
+html.is-theme-switching .contact-email,
+html.is-theme-switching .identity-name,
+html.is-theme-switching .identity-location,
+html.is-theme-switching .contact-label {
+  transition:
+    background-color 0.36s var(--ease-luxury),
+    color 0.36s var(--ease-luxury),
+    border-color 0.36s var(--ease-luxury),
+    box-shadow 0.36s var(--ease-luxury);
 }
 
 /* Reset & Base */
@@ -35,8 +159,8 @@
 }
 
 html {
-  background-color: var(--bg-black);
-  color: var(--pure-white);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   font-size: 16px;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -46,8 +170,8 @@ html {
 }
 
 body {
-  background-color: var(--bg-black);
-  color: var(--pure-white);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   font-family: var(--font-display);
   min-height: 100svh;
   min-height: 100dvh;
@@ -57,13 +181,184 @@ body {
 }
 
 ::selection {
-  background: var(--pure-white);
-  color: var(--bg-black);
+  background: var(--selection-bg);
+  color: var(--selection-text);
 }
 
 body.is-booting {
   overflow: hidden;
   height: 100dvh;
+}
+
+/* Zero-FOUC Pre-Paint Visibility Rules */
+html[data-has-theme="true"] .theme-welcome:not(.is-selecting) {
+  display: none;
+}
+
+html[data-has-theme="false"] .boot-screen {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   PHASE 0: FIRST-VISIT MINIMALIST THEME SELECTION SCREEN
+   ========================================================================== */
+
+.theme-welcome {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  background-color: #000000;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    max(2rem, env(safe-area-inset-top))
+    clamp(1.25rem, 5vw, 3rem)
+    max(2rem, env(safe-area-inset-bottom));
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 0.42s var(--ease-luxury), visibility 0.42s var(--ease-luxury);
+}
+
+.theme-welcome.is-exiting {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.theme-welcome.is-hidden {
+  display: none;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.welcome-center {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.welcome-heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.5rem, 8.5vw, 5.25rem);
+  line-height: 0.96;
+  letter-spacing: -0.045em;
+  color: #ffffff;
+  animation: welcomeReveal 0.8s var(--ease-luxury) both;
+}
+
+.welcome-subtitle {
+  margin-top: clamp(1rem, 2.6vh, 1.5rem);
+  font-family: var(--font-mono);
+  font-size: clamp(0.68rem, 1.3vw, 0.82rem);
+  font-weight: 400;
+  letter-spacing: 0.34em;
+  padding-left: 0.34em;
+  color: rgba(255, 255, 255, 0.56);
+  text-transform: uppercase;
+  animation: welcomeReveal 0.8s var(--ease-luxury) 0.14s both;
+}
+
+.theme-choices {
+  margin-top: clamp(2.25rem, 6vh, 3.5rem);
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.85rem, 2.4vw, 1.25rem);
+  animation: welcomeReveal 0.85s var(--ease-luxury) 0.26s both;
+}
+
+@keyframes welcomeReveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.theme-choice-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  min-height: 128px;
+  padding: 24px 18px;
+  border-radius: 5px;
+  font-family: var(--font-mono);
+  font-size: clamp(0.7rem, 1.15vw, 0.8rem);
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  padding-left: calc(18px + 0.2em);
+  text-transform: uppercase;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    transform 0.32s var(--ease-luxury),
+    border-color 0.32s var(--ease-luxury),
+    box-shadow 0.36s var(--ease-luxury),
+    opacity 0.28s ease;
+}
+
+.choice-icon {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  transition: transform 0.32s var(--ease-luxury);
+}
+
+.theme-choice-dark {
+  background-color: #000000;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+
+.theme-choice-dark:hover,
+.theme-choice-dark:focus-visible {
+  border-color: rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 32px rgba(255, 255, 255, 0.14);
+  transform: translate3d(0, -3px, 0);
+  outline: none;
+}
+
+.theme-choice-light {
+  background-color: #ffffff;
+  color: #0a0a0a;
+  border: 1px solid rgba(255, 255, 255, 0.92);
+}
+
+.theme-choice-light:hover,
+.theme-choice-light:focus-visible {
+  box-shadow: 0 0 36px rgba(255, 255, 255, 0.28);
+  transform: translate3d(0, -3px, 0);
+  outline: none;
+}
+
+.theme-choice-card:hover .choice-icon,
+.theme-choice-card:focus-visible .choice-icon {
+  transform: scale(1.1);
+}
+
+.theme-choice-card:active {
+  transform: translate3d(0, -1px, 0) scale(0.99);
+}
+
+.theme-choice-card.is-selected {
+  transform: scale(1.02);
+}
+
+.theme-choice-card.is-dimmed {
+  opacity: 0.3;
 }
 
 /* ==========================================================================
@@ -74,7 +369,7 @@ body.is-booting {
   position: fixed;
   inset: 0;
   z-index: 50;
-  background-color: var(--bg-black);
+  background-color: var(--bg-page);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -107,12 +402,12 @@ body.is-booting {
   pointer-events: none;
   background: repeating-linear-gradient(
     to bottom,
-    rgba(255, 255, 255, 0) 0px,
-    rgba(255, 255, 255, 0) 2px,
-    rgba(0, 0, 0, 0.28) 3px,
-    rgba(0, 0, 0, 0.28) 4px
+    transparent 0px,
+    transparent 2px,
+    var(--scanline-color) 3px,
+    var(--scanline-color) 4px
   );
-  opacity: 0.32;
+  opacity: var(--scanline-opacity);
 }
 
 /* Centered Authentic Terminal Window */
@@ -121,13 +416,13 @@ body.is-booting {
   z-index: 3;
   width: min(760px, 100%);
   height: min(650px, 86dvh);
-  background-color: #000000;
+  background-color: var(--bg-surface);
   border: 1px solid var(--term-border);
   border-radius: 6px;
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
   overflow: hidden;
-  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.9);
+  box-shadow: var(--term-shadow);
   transition: opacity 0.35s ease;
 }
 
@@ -139,7 +434,7 @@ body.is-booting {
   gap: 12px;
   padding: 11px 18px;
   border-bottom: 1px solid var(--term-border-soft);
-  background: rgba(255, 255, 255, 0.02);
+  background: var(--bg-surface-subtle);
   font-size: 0.74rem;
   letter-spacing: 0.02em;
   color: var(--term-muted);
@@ -147,7 +442,7 @@ body.is-booting {
 }
 
 .terminal-title {
-  color: rgba(255, 255, 255, 0.62);
+  color: var(--term-title);
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -166,7 +461,7 @@ body.is-booting {
   padding: clamp(16px, 2.6vw, 24px) clamp(16px, 2.8vw, 24px);
   font-size: clamp(0.78rem, 1.35vw, 0.89rem);
   line-height: 1.62;
-  color: var(--term-white);
+  color: var(--text-body);
   scrollbar-width: none;
   transition: opacity 0.26s ease;
 }
@@ -240,12 +535,12 @@ body.is-booting {
 
 .term-cmd-text,
 .term-cmd-typing {
-  color: var(--pure-white);
+  color: var(--text-primary);
   font-weight: 500;
 }
 
 .term-text {
-  color: var(--term-white);
+  color: var(--text-body);
 }
 
 .term-text.is-muted {
@@ -258,7 +553,7 @@ body.is-booting {
 }
 
 .term-text.is-bold {
-  color: var(--pure-white);
+  color: var(--text-primary);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -315,7 +610,7 @@ body.is-booting {
 .terminal-progress {
   border-top: 1px solid var(--term-border-soft);
   padding: 14px clamp(16px, 2.8vw, 24px) 16px;
-  background: rgba(255, 255, 255, 0.015);
+  background: var(--term-footer-bg);
   display: flex;
   flex-direction: column;
   gap: 8px;
@@ -352,16 +647,16 @@ body.is-booting {
 
 .progress-blocks-filled {
   color: var(--term-green);
-  text-shadow: 0 0 8px rgba(0, 255, 102, 0.28);
+  text-shadow: 0 0 8px var(--term-green-glow);
 }
 
 .progress-blocks-empty {
-  color: rgba(255, 255, 255, 0.16);
+  color: var(--term-empty-block);
 }
 
 .progress-pct {
   margin-left: 12px;
-  color: var(--pure-white);
+  color: var(--text-primary);
   font-weight: 700;
   min-width: 4ch;
 }
@@ -369,7 +664,7 @@ body.is-booting {
 .progress-bar-track {
   width: 100%;
   height: 2px;
-  background: rgba(255, 255, 255, 0.08);
+  background: var(--term-track);
   overflow: hidden;
   border-radius: 1px;
 }
@@ -378,12 +673,12 @@ body.is-booting {
   height: 100%;
   width: 0%;
   background-color: var(--term-green);
-  box-shadow: 0 0 8px rgba(0, 255, 102, 0.45);
+  box-shadow: 0 0 8px var(--term-green-glow);
   will-change: width;
 }
 
 /* ==========================================================================
-   PHASE 2: PURE BLACK & WHITE MINIMALIST IDENTITY HOMEPAGE (PRESERVED)
+   PHASE 2: MINIMALIST LUXURY IDENTITY HOMEPAGE
    ========================================================================== */
 
 .identity-home {
@@ -391,8 +686,8 @@ body.is-booting {
   min-height: 100svh;
   min-height: 100dvh;
   width: 100%;
-  background-color: var(--bg-black);
-  color: var(--pure-white);
+  background-color: var(--bg-page);
+  color: var(--text-primary);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -412,6 +707,81 @@ body.is-booting {
   visibility: visible;
 }
 
+/* Discreet Top-Right Theme Switcher */
+.theme-toggle-btn {
+  position: fixed;
+  top: max(1.25rem, env(safe-area-inset-top));
+  right: max(1.25rem, env(safe-area-inset-right));
+  z-index: 10;
+  width: 40px;
+  height: 40px;
+  border-radius: 4px;
+  background-color: var(--btn-bg);
+  color: var(--btn-icon);
+  border: 1px solid var(--border-subtle);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  opacity: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    opacity 0.7s ease 0.5s,
+    color 0.28s var(--ease-luxury),
+    background-color 0.28s var(--ease-luxury),
+    border-color 0.28s var(--ease-luxury),
+    box-shadow 0.32s var(--ease-luxury),
+    transform 0.28s var(--ease-luxury);
+}
+
+.identity-home.is-revealed .theme-toggle-btn {
+  opacity: 1;
+}
+
+.theme-toggle-btn:hover,
+.theme-toggle-btn:focus-visible {
+  color: var(--text-primary);
+  background-color: var(--btn-hover-bg);
+  border-color: var(--border-hover);
+  box-shadow: var(--btn-hover-shadow);
+  transform: translate3d(0, -1px, 0);
+  outline: none;
+}
+
+.theme-toggle-btn:active {
+  transform: translate3d(0, 0, 0);
+}
+
+.toggle-icon {
+  width: 17px;
+  height: 17px;
+  position: absolute;
+  transition: transform 0.36s var(--ease-luxury), opacity 0.28s ease;
+}
+
+/* Show Sun in Dark Mode (click to go Light), Moon in Light Mode (click to go Dark) */
+[data-theme="dark"] .toggle-icon-sun,
+:root:not([data-theme="light"]) .toggle-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+[data-theme="dark"] .toggle-icon-moon,
+:root:not([data-theme="light"]) .toggle-icon-moon {
+  opacity: 0;
+  transform: rotate(-45deg) scale(0.7);
+}
+
+[data-theme="light"] .toggle-icon-sun {
+  opacity: 0;
+  transform: rotate(45deg) scale(0.7);
+}
+
+[data-theme="light"] .toggle-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
 /* Subtle Desktop-Only Mouse-Following Monochrome Light */
 .cursor-light {
   position: fixed;
@@ -425,8 +795,8 @@ body.is-booting {
   opacity: 0;
   background: radial-gradient(
     circle,
-    rgba(255, 255, 255, 0.065) 0%,
-    rgba(255, 255, 255, 0.022) 34%,
+    var(--cursor-light-inner) 0%,
+    var(--cursor-light-mid) 34%,
     transparent 68%
   );
   transform: translate3d(-999px, -999px, 0);
@@ -464,7 +834,7 @@ body.is-booting {
   font-size: clamp(2.3rem, 10.4vw, 8.75rem);
   line-height: 0.96;
   letter-spacing: -0.045em;
-  color: var(--pure-white);
+  color: var(--text-primary);
   display: inline-flex;
   align-items: baseline;
   justify-content: center;
@@ -519,8 +889,8 @@ body.is-booting {
 
   .char:hover {
     text-shadow:
-      -1.5px 0 rgba(255, 255, 255, 0.42),
-      1.5px 0 rgba(255, 255, 255, 0.26);
+      -1.5px 0 var(--name-glitch-1),
+      1.5px 0 var(--name-glitch-2);
   }
 }
 
@@ -531,11 +901,11 @@ body.is-booting {
   }
   30% {
     transform: translate3d(-1.5px, 0, 0) skewX(-2.5deg);
-    text-shadow: -2.5px 0 rgba(255, 255, 255, 0.45), 2.5px 0 rgba(255, 255, 255, 0.22);
+    text-shadow: -2.5px 0 var(--name-glitch-1), 2.5px 0 var(--name-glitch-2);
   }
   65% {
     transform: translate3d(1.5px, 0, 0) skewX(1.5deg);
-    text-shadow: 2px 0 rgba(255, 255, 255, 0.35), -2px 0 rgba(255, 255, 255, 0.2);
+    text-shadow: 2px 0 var(--name-glitch-1), -2px 0 var(--name-glitch-2);
   }
   100% {
     transform: translate3d(0, 0, 0) skewX(0deg);
@@ -551,7 +921,7 @@ body.is-booting {
   font-size: clamp(0.72rem, 1.35vw, 0.9rem);
   letter-spacing: 0.38em;
   padding-left: 0.38em;
-  color: rgba(255, 255, 255, 0.56);
+  color: var(--text-secondary);
   text-transform: uppercase;
   opacity: 1;
   transform: translate3d(0, 0, 0);
@@ -597,7 +967,7 @@ body.is-booting {
   font-size: clamp(0.64rem, 1.1vw, 0.75rem);
   letter-spacing: 0.34em;
   padding-left: 0.34em;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--text-tertiary);
   text-transform: uppercase;
 }
 
@@ -612,7 +982,7 @@ body.is-booting {
   font-weight: 500;
   font-size: clamp(1rem, 2.3vw, 1.45rem);
   letter-spacing: 0.02em;
-  color: var(--pure-white);
+  color: var(--text-primary);
   text-decoration: none;
   outline: none;
   transition:
@@ -629,7 +999,7 @@ body.is-booting {
   right: 14px;
   bottom: 9px;
   height: 1px;
-  background-color: var(--pure-white);
+  background-color: var(--text-primary);
   transform: scaleX(0);
   transform-origin: right center;
   transition: transform 0.46s var(--ease-luxury), box-shadow 0.46s var(--ease-luxury);
@@ -642,26 +1012,26 @@ body.is-booting {
   right: 14px;
   bottom: 9px;
   height: 1px;
-  background-color: rgba(255, 255, 255, 0.22);
+  background-color: var(--email-underline-idle);
   transition: opacity 0.3s ease;
 }
 
 .contact-email:hover,
 .contact-email:focus-visible {
-  color: var(--pure-white);
+  color: var(--text-primary);
   letter-spacing: 0.035em;
-  text-shadow: 0 0 22px rgba(255, 255, 255, 0.42);
+  text-shadow: 0 0 22px var(--email-glow);
 }
 
 .contact-email:hover::after,
 .contact-email:focus-visible::after {
   transform: scaleX(1);
   transform-origin: left center;
-  box-shadow: 0 0 10px rgba(255, 255, 255, 0.55);
+  box-shadow: 0 0 10px var(--email-line-glow);
 }
 
 .contact-email:focus-visible {
-  outline: 1px solid rgba(255, 255, 255, 0.5);
+  outline: 1px solid var(--email-focus);
   outline-offset: 6px;
 }
 
@@ -701,9 +1071,9 @@ body.is-booting {
   height: 44px;
   min-width: 148px;
   padding: 0 22px;
-  background-color: var(--bg-black);
-  color: var(--pure-white);
-  border: 1px solid rgba(255, 255, 255, 0.24);
+  background-color: var(--btn-bg);
+  color: var(--text-primary);
+  border: 1px solid var(--border-subtle);
   border-radius: 3px;
   font-family: var(--font-mono);
   font-size: clamp(0.68rem, 1.05vw, 0.75rem);
@@ -726,28 +1096,28 @@ body.is-booting {
   width: 15px;
   height: 15px;
   flex-shrink: 0;
-  color: rgba(255, 255, 255, 0.78);
+  color: var(--btn-icon);
   transition: color 0.28s var(--ease-luxury);
 }
 
 .identity-action-btn:hover,
 .identity-action-btn:focus-visible {
-  color: var(--pure-white);
-  background-color: rgba(255, 255, 255, 0.07);
-  border-color: rgba(255, 255, 255, 0.72);
-  box-shadow: 0 0 22px rgba(255, 255, 255, 0.12);
+  color: var(--text-primary);
+  background-color: var(--btn-hover-bg);
+  border-color: var(--border-hover);
+  box-shadow: var(--btn-hover-shadow);
   transform: translate3d(0, -1px, 0);
   outline: none;
 }
 
 .identity-action-btn:hover .btn-icon,
 .identity-action-btn:focus-visible .btn-icon {
-  color: var(--pure-white);
+  color: var(--text-primary);
 }
 
 .identity-action-btn:active {
   transform: translate3d(0, 0, 0);
-  background-color: rgba(255, 255, 255, 0.12);
+  background-color: var(--btn-active-bg);
 }
 
 /* ==========================================================================
@@ -758,7 +1128,7 @@ body.is-booting {
   position: fixed;
   inset: 0;
   z-index: 60;
-  background-color: rgba(0, 0, 0, 0.94);
+  background-color: var(--bg-overlay);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   display: flex;
@@ -809,8 +1179,8 @@ body.is-booting {
 .terminal-close-btn:hover,
 .terminal-close-btn:focus-visible {
   color: var(--term-green);
-  border-color: rgba(0, 255, 102, 0.48);
-  background-color: rgba(0, 255, 102, 0.06);
+  border-color: var(--term-green-border);
+  background-color: var(--term-green-bg);
   outline: none;
 }
 
@@ -819,7 +1189,7 @@ body.is-booting {
   display: flex;
   flex-direction: column;
   scrollbar-width: thin;
-  scrollbar-color: rgba(0, 255, 102, 0.28) transparent;
+  scrollbar-color: var(--term-green-scroll) transparent;
 }
 
 .chat-body::-webkit-scrollbar {
@@ -832,7 +1202,7 @@ body.is-booting {
 }
 
 .chat-body::-webkit-scrollbar-thumb {
-  background-color: rgba(0, 255, 102, 0.24);
+  background-color: var(--term-green-scroll);
   border-radius: 3px;
 }
 
@@ -846,7 +1216,7 @@ body.is-booting {
   gap: 4px;
   margin-top: 6px;
   min-height: 1.6em;
-  color: var(--term-white);
+  color: var(--text-body);
 }
 
 .chat-boot-line.is-hidden {
@@ -910,7 +1280,7 @@ body.is-booting {
   background: transparent;
   border: none;
   outline: none;
-  color: var(--pure-white);
+  color: var(--text-primary);
   caret-color: var(--term-green);
   font-family: var(--font-mono);
   font-size: inherit;
@@ -940,13 +1310,13 @@ body.is-booting {
 }
 
 .chat-link:hover {
-  color: var(--pure-white);
+  color: var(--text-primary);
 }
 
 .chat-footer {
   border-top: 1px solid var(--term-border-soft);
   padding: 10px clamp(16px, 2.8vw, 24px);
-  background: rgba(255, 255, 255, 0.015);
+  background: var(--term-footer-bg);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -985,8 +1355,8 @@ body.is-booting {
   width: 5px;
   height: 5px;
   border-radius: 50%;
-  background-color: var(--pure-white);
-  box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
+  background-color: var(--text-primary);
+  box-shadow: 0 0 8px var(--indicator-glow);
   animation: indicatorBreath 2.6s ease-in-out infinite;
   transition: transform 0.3s var(--ease-luxury), box-shadow 0.3s ease;
 }
@@ -996,7 +1366,7 @@ body.is-booting {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  border: 1px solid var(--indicator-ring);
   opacity: 0;
   transform: scale(0.5);
   transition: opacity 0.35s var(--ease-luxury), transform 0.35s var(--ease-luxury);
@@ -1011,7 +1381,7 @@ body.is-booting {
 .system-indicator:hover .indicator-dot,
 .system-indicator:focus-visible .indicator-dot {
   transform: scale(1.25);
-  box-shadow: 0 0 12px rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 12px var(--indicator-glow-hover);
 }
 
 .system-indicator:focus-visible {
@@ -1032,6 +1402,32 @@ body.is-booting {
    ========================================================================== */
 
 @media (max-width: 600px) {
+  .welcome-subtitle {
+    letter-spacing: 0.24em;
+    padding-left: 0.24em;
+  }
+
+  .theme-choice-card {
+    min-height: 108px;
+    padding: 18px 12px;
+    padding-left: calc(12px + 0.14em);
+    letter-spacing: 0.14em;
+    font-size: 0.66rem;
+    gap: 10px;
+  }
+
+  .choice-icon {
+    width: 20px;
+    height: 20px;
+  }
+
+  .theme-toggle-btn {
+    top: max(14px, env(safe-area-inset-top));
+    right: max(14px, env(safe-area-inset-right));
+    width: 38px;
+    height: 38px;
+  }
+
   .boot-screen {
     padding:
       max(12px, env(safe-area-inset-top))
@@ -1082,7 +1478,7 @@ body.is-booting {
     margin-left: 8px;
   }
 
-  /* Homepage Mobile Polish (Preserved) */
+  /* Homepage Mobile Polish */
   .identity-name {
     font-size: clamp(2.05rem, 11vw, 3.5rem);
     letter-spacing: -0.04em;
@@ -1151,6 +1547,11 @@ body.is-booting {
     height: 680px;
   }
 
+  .chat-window {
+    width: 980px;
+    height: 720px;
+  }
+
   .identity-name {
     font-size: clamp(7.5rem, 8.2vw, 10.5rem);
   }
@@ -1161,11 +1562,11 @@ body.is-booting {
    ========================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+  .welcome-heading,
+  .welcome-subtitle,
+  .theme-choices,
   .term-cursor,
-  .indicator-dot {
-    animation: none !important;
-  }
-
+  .indicator-dot,
   .term-row {
     animation: none !important;
   }

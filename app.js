@@ -14,7 +14,10 @@
      DOM REFERENCES
      ======================================================================== */
   const dom = {
+    root: document.documentElement,
     body: document.body,
+    themeWelcome: document.getElementById('theme-welcome'),
+    themeToggle: document.getElementById('theme-toggle'),
     bootScreen: document.getElementById('boot-screen'),
     terminalWindow: document.getElementById('terminal-window'),
     terminalBody: document.getElementById('terminal-body'),
@@ -1368,13 +1371,151 @@
     });
   }
 
+  /* ========================================================================
+     PHASE 0: EXTENSIBLE THEME SYSTEM (DARK MODE / LIGHT MODE + PERSISTENCE)
+     ======================================================================== */
+  const THEME_STORAGE_KEY = 'bidoundev-theme';
+  const THEME_REGISTRY = {
+    dark: { metaColor: '#000000', toggleLabel: 'Switch to light mode' },
+    light: { metaColor: '#fafafa', toggleLabel: 'Switch to dark mode' }
+  };
+
+  let welcomeActive = false;
+  let themeSwitchTimer = null;
+
+  function getSavedTheme() {
+    try {
+      const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+      return saved && Object.prototype.hasOwnProperty.call(THEME_REGISTRY, saved) ? saved : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function saveTheme(theme) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+    } catch (err) {
+      // Ignore storage errors in restricted private browsing modes
+    }
+  }
+
+  function getActiveTheme() {
+    const current = dom.root.getAttribute('data-theme');
+    return current && Object.prototype.hasOwnProperty.call(THEME_REGISTRY, current) ? current : 'dark';
+  }
+
+  function updateThemeToggleState(theme) {
+    if (!dom.themeToggle) return;
+    const config = THEME_REGISTRY[theme] || THEME_REGISTRY.dark;
+    dom.themeToggle.setAttribute('aria-label', config.toggleLabel);
+    dom.themeToggle.setAttribute('title', config.toggleLabel);
+  }
+
+  function applyTheme(theme, { persist = true, animate = false } = {}) {
+    if (!Object.prototype.hasOwnProperty.call(THEME_REGISTRY, theme)) return;
+
+    if (animate && !prefersReducedMotion()) {
+      dom.root.classList.add('is-theme-switching');
+      if (themeSwitchTimer) window.clearTimeout(themeSwitchTimer);
+      themeSwitchTimer = window.setTimeout(() => {
+        dom.root.classList.remove('is-theme-switching');
+        themeSwitchTimer = null;
+      }, 420);
+    }
+
+    dom.root.setAttribute('data-theme', theme);
+    dom.root.setAttribute('data-has-theme', 'true');
+
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', THEME_REGISTRY[theme].metaColor);
+    }
+
+    updateThemeToggleState(theme);
+
+    if (persist) {
+      saveTheme(theme);
+    }
+  }
+
+  function initThemeToggle() {
+    if (!dom.themeToggle) return;
+    updateThemeToggleState(getActiveTheme());
+
+    dom.themeToggle.addEventListener('click', () => {
+      const nextTheme = getActiveTheme() === 'dark' ? 'light' : 'dark';
+      applyTheme(nextTheme, { persist: true, animate: true });
+    });
+  }
+
+  function startExperience() {
+    const saved = getSavedTheme();
+
+    if (saved) {
+      // Returning visitor: apply remembered theme immediately & proceed straight to loading animation
+      applyTheme(saved, { persist: false, animate: false });
+      if (dom.themeWelcome) {
+        dom.themeWelcome.classList.add('is-hidden');
+        dom.themeWelcome.setAttribute('aria-hidden', 'true');
+      }
+      welcomeActive = false;
+      startBootSequence();
+      return;
+    }
+
+    // First-time visitor: show minimalist WELCOME theme selection screen before loading animation
+    if (!dom.themeWelcome) {
+      applyTheme('dark', { persist: false, animate: false });
+      startBootSequence();
+      return;
+    }
+
+    welcomeActive = true;
+    dom.themeWelcome.setAttribute('aria-hidden', 'false');
+
+    const choiceButtons = Array.from(dom.themeWelcome.querySelectorAll('[data-theme-choice]'));
+    let selectionLocked = false;
+
+    choiceButtons.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        if (selectionLocked) return;
+        const chosen = btn.getAttribute('data-theme-choice');
+        if (!chosen || !Object.prototype.hasOwnProperty.call(THEME_REGISTRY, chosen)) return;
+
+        selectionLocked = true;
+        dom.themeWelcome.classList.add('is-selecting');
+        btn.classList.add('is-selected');
+        choiceButtons.forEach((other) => {
+          if (other !== btn) other.classList.add('is-dimmed');
+        });
+
+        applyTheme(chosen, { persist: true, animate: false });
+
+        const exitDelay = prefersReducedMotion() ? 40 : 180;
+        const handoffDelay = prefersReducedMotion() ? 60 : 440;
+
+        window.setTimeout(() => {
+          dom.themeWelcome.classList.add('is-exiting');
+          startBootSequence();
+          window.setTimeout(() => {
+            dom.themeWelcome.classList.remove('is-selecting');
+            dom.themeWelcome.classList.add('is-hidden');
+            dom.themeWelcome.setAttribute('aria-hidden', 'true');
+            welcomeActive = false;
+          }, handoffDelay);
+        }, exitDelay);
+      });
+    });
+  }
+
   /* ------------------------------------------------------------------------
      Replay Boot Trigger, Resize Re-render & Keyboard Shortcuts
      ------------------------------------------------------------------------ */
   function initControls() {
     if (dom.replayTrigger) {
       dom.replayTrigger.addEventListener('click', () => {
-        if (!bootActive && !chatOpen) {
+        if (!welcomeActive && !bootActive && !chatOpen) {
           startBootSequence();
         }
       });
@@ -1410,7 +1551,7 @@
       }
 
       const activeTag = document.activeElement && document.activeElement.tagName;
-      if (chatOpen || activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
+      if (welcomeActive || chatOpen || activeTag === 'INPUT' || activeTag === 'TEXTAREA') return;
 
       if ((e.key === 'r' || e.key === 'R') && !bootActive) {
         startBootSequence();
@@ -1421,9 +1562,10 @@
   /* ========================================================================
      BOOTSTRAP
      ======================================================================== */
+  initThemeToggle();
   initCursorLight();
   initNameHoverDistortion();
   initInteractiveChatbot();
   initControls();
-  startBootSequence();
+  startExperience();
 })();

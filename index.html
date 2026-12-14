@@ -6,8 +6,29 @@
   <title>BIDOUNDEV</title>
   <meta name="description" content="BIDOUNDEV — Lagos, Nigeria. Get in touch.">
   <meta name="theme-color" content="#000000">
-  <meta name="color-scheme" content="dark">
+  <meta name="color-scheme" content="dark light">
   <link rel="canonical" href="https://thebiodundev.com">
+
+  <!-- Early Theme Initialization (Prevents Flash of Wrong Theme Before Paint) -->
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('bidoundev-theme');
+        if (saved === 'dark' || saved === 'light') {
+          document.documentElement.setAttribute('data-theme', saved);
+          document.documentElement.setAttribute('data-has-theme', 'true');
+          var meta = document.querySelector('meta[name="theme-color"]');
+          if (meta) meta.setAttribute('content', saved === 'light' ? '#fafafa' : '#000000');
+        } else {
+          document.documentElement.setAttribute('data-theme', 'dark');
+          document.documentElement.setAttribute('data-has-theme', 'false');
+        }
+      } catch (e) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+        document.documentElement.setAttribute('data-has-theme', 'false');
+      }
+    })();
+  </script>
 
   <!-- Open Graph / Social Metadata -->
   <meta property="og:type" content="website">
@@ -34,6 +55,50 @@
   <script src="app.js" defer></script>
 </head>
 <body class="is-booting">
+
+  <!-- =====================================================================
+       PHASE 0: FIRST-VISIT MINIMALIST THEME SELECTION SCREEN
+       ===================================================================== -->
+  <section id="theme-welcome" class="theme-welcome" aria-label="Choose your theme experience">
+    <div class="welcome-center">
+      <h1 class="welcome-heading">WELCOME.</h1>
+      <p class="welcome-subtitle">CHOOSE YOUR EXPERIENCE</p>
+
+      <div class="theme-choices" role="group" aria-label="Theme options">
+        <button
+          type="button"
+          class="theme-choice-card theme-choice-dark"
+          data-theme-choice="dark"
+          aria-label="Choose Dark Mode"
+        >
+          <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span class="choice-label">DARK MODE</span>
+        </button>
+
+        <button
+          type="button"
+          class="theme-choice-card theme-choice-light"
+          data-theme-choice="light"
+          aria-label="Choose Light Mode"
+        >
+          <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2"/>
+            <path d="M12 20v2"/>
+            <path d="m4.93 4.93 1.41 1.41"/>
+            <path d="m17.66 17.66 1.41 1.41"/>
+            <path d="M2 12h2"/>
+            <path d="M20 12h2"/>
+            <path d="m6.34 17.66-1.41 1.41"/>
+            <path d="m19.07 4.93-1.41 1.41"/>
+          </svg>
+          <span class="choice-label">LIGHT MODE</span>
+        </button>
+      </div>
+    </div>
+  </section>
 
   <!-- =====================================================================
        PHASE 1: MINIMALIST LINUX TERMINAL BOOT SEQUENCE
@@ -73,6 +138,30 @@
        PHASE 2: PURE BLACK & WHITE MINIMALIST IDENTITY HOMEPAGE
        ===================================================================== -->
   <main id="identity-home" class="identity-home is-pre-reveal" aria-hidden="true">
+    <!-- Discreet Top-Right Theme Switcher -->
+    <button
+      type="button"
+      id="theme-toggle"
+      class="theme-toggle-btn"
+      aria-label="Switch to light mode"
+      title="Switch theme"
+    >
+      <svg class="toggle-icon toggle-icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="4"/>
+        <path d="M12 2v2"/>
+        <path d="M12 20v2"/>
+        <path d="m4.93 4.93 1.41 1.41"/>
+        <path d="m17.66 17.66 1.41 1.41"/>
+        <path d="M2 12h2"/>
+        <path d="M20 12h2"/>
+        <path d="m6.34 17.66-1.41 1.41"/>
+        <path d="m19.07 4.93-1.41 1.41"/>
+      </svg>
+      <svg class="toggle-icon toggle-icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+      </svg>
+    </button>
+
     <!-- Subtle Desktop-Only Mouse Spotlight -->
     <div id="cursor-light" class="cursor-light" aria-hidden="true"></div>
 

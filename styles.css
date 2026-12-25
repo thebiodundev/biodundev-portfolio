@@ -1,5 +1,5 @@
 /* ==========================================================================
-   BIDOUNDEV — Digital Identity Stylesheet
+   BIODUNDEV — Digital Identity Stylesheet
    Theme System: CSS Variables (Dark Mode & Light Mode — Extensible)
    Phase 0: First-Visit Theme Selection Screen
    Phase 1: Minimalist Linux Terminal Boot Sequence
@@ -827,7 +827,7 @@ html[data-has-theme="false"] .boot-screen {
   max-width: 1280px;
 }
 
-/* Main Attraction: BIDOUNDEV. */
+/* Main Attraction: BIODUNDEV. */
 .identity-name {
   font-family: var(--font-display);
   font-weight: 700;

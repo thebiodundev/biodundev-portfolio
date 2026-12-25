@@ -61,7 +61,7 @@
       targetPct: 10,
       pauseAfter: 160,
       outputs: [
-        { type: 'plain', text: 'bidoundev' }
+        { type: 'plain', text: 'biodundev' }
       ]
     },
     {
@@ -85,7 +85,7 @@
       targetPct: 45,
       pauseAfter: 210,
       outputs: [
-        { type: 'service', text: 'portfolio.service - BIDOUNDEV Personal Website' },
+        { type: 'service', text: 'portfolio.service - BIODUNDEV Personal Website' },
         { type: 'kv', key: 'Loaded:', value: 'loaded' },
         { type: 'kv', key: 'Active:', value: 'activating', greenValue: true }
       ]
@@ -129,11 +129,11 @@
       ]
     },
     {
-      cmd: 'echo "WELCOME TO BIDOUNDEV"',
+      cmd: 'echo "WELCOME TO BIODUNDEV"',
       targetPct: 98,
       pauseAfter: 220,
       outputs: [
-        { type: 'plain', text: 'WELCOME TO BIDOUNDEV', bold: true },
+        { type: 'plain', text: 'WELCOME TO BIODUNDEV', bold: true },
         { type: 'spacer' },
         { type: 'green', text: 'ACCESS GRANTED.' }
       ]
@@ -456,7 +456,7 @@
       dom.terminalOutput.innerHTML = '';
       dom.terminalTyping.textContent = '';
 
-      // 2. Fade smoothly out of the terminal into the final BIDOUNDEV homepage
+      // 2. Fade smoothly out of the terminal into the final BIODUNDEV homepage
       dom.bootScreen.classList.add('is-fading');
       revealHomepage();
 
@@ -679,7 +679,7 @@
      ======================================================================== */
   const CHAT_BOOT_LINES = [
     { text: 'Initializing terminal...', green: false },
-    { text: 'Loading BIDOUNDEV environment...', green: false },
+    { text: 'Loading BIODUNDEV environment...', green: false },
     { text: 'Establishing session...', green: false },
     { text: 'Terminal ready.', green: true }
   ];
@@ -933,7 +933,7 @@
         lines: [
           {
             segments: [
-              'You can reach BIDOUNDEV on WhatsApp: ',
+              'You can reach BIODUNDEV on WhatsApp: ',
               PROFILE_LINKS.whatsapp
             ]
           }
@@ -1101,25 +1101,25 @@
     {
       id: 'about',
       exact: ['about', 'bio'],
-      patterns: [/\b(about\s+(you|yourself|bidoundev|thebiodundev)|tell\s+me\s+about|introduce\s+yourself|bio)\b/],
+      patterns: [/\b(about\s+(you|yourself|biodundev|thebiodundev)|tell\s+me\s+about|introduce\s+yourself|bio)\b/],
       respond: () => ({
         kind: 'stream',
-        text: 'I\'m BIDOUNDEV, a developer based in Lagos, Nigeria, passionate about building digital experiences.'
+        text: 'I\'m BIODUNDEV, a developer based in Lagos, Nigeria, passionate about building digital experiences.'
       })
     },
     {
       id: 'whoami',
       exact: ['whoami', 'who are you', 'name'],
-      patterns: [/\b(who\s+are\s+you|who\s+is\s+(bidoundev|thebiodundev)|what\s+is\s+your\s+name|what'?s\s+your\s+name|your\s+name)\b/],
+      patterns: [/\b(who\s+are\s+you|who\s+is\s+(biodundev|thebiodundev)|what\s+is\s+your\s+name|what'?s\s+your\s+name|your\s+name)\b/],
       respond: () => ({
         kind: 'stream',
-        text: 'I\'m BIDOUNDEV, a developer from Lagos, Nigeria.'
+        text: 'I\'m BIODUNDEV, a developer from Lagos, Nigeria.'
       })
     },
     {
       id: 'location',
       exact: ['location', 'location --current', 'where'],
-      patterns: [/\b(location|where\s+are\s+you|where\s+do\s+you\s+live|where\s+are\s+you\s+based|where\s+is\s+bidoundev|lagos|nigeria)\b/],
+      patterns: [/\b(location|where\s+are\s+you|where\s+do\s+you\s+live|where\s+are\s+you\s+based|where\s+is\s+biodundev|lagos|nigeria)\b/],
       respond: () => ({
         kind: 'stream',
         text: 'Lagos, Nigeria.'
@@ -1181,7 +1181,7 @@
       patterns: [/^(i'?m\s+fine|im\s+fine|i\s+am\s+fine|i'?m\s+good|im\s+good|i\s+am\s+good|doing\s+well|not\s+bad|awesome|amazing)\b/],
       respond: () => ({
         kind: 'stream',
-        text: 'Glad to hear that! Type "help" to see available commands, or ask me about BIDOUNDEV.'
+        text: 'Glad to hear that! Type "help" to see available commands, or ask me about BIODUNDEV.'
       })
     },
     {
@@ -1235,7 +1235,7 @@
     // Pass 3: Friendly fallback for unrecognized input
     return {
       kind: 'stream',
-      text: `I didn't recognize "${cleaned}". Type "help" for available commands, or ask about BIDOUNDEV, skills, projects, email, or WhatsApp.`
+      text: `I didn't recognize "${cleaned}". Type "help" for available commands, or ask about BIODUNDEV, skills, projects, email, or WhatsApp.`
     };
   }
 
@@ -1374,7 +1374,7 @@
   /* ========================================================================
      PHASE 0: EXTENSIBLE THEME SYSTEM (DARK MODE / LIGHT MODE + PERSISTENCE)
      ======================================================================== */
-  const THEME_STORAGE_KEY = 'bidoundev-theme';
+  const THEME_STORAGE_KEY = 'biodundev-theme';
   const THEME_REGISTRY = {
     dark: { metaColor: '#000000', toggleLabel: 'Switch to light mode' },
     light: { metaColor: '#fafafa', toggleLabel: 'Switch to dark mode' }
